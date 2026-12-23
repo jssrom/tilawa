@@ -1948,7 +1948,9 @@ export function createChecker(index: ReferenceIndex, options: CheckerOptions = {
       if (!gap) return;
       // Evidence inside the gap means the words were said, differently: a wrong word, not an omission. Phrase marks
       // don't count against that, a garbled word can look like "amin".
-      const said = after ? obs.slice(gap.obsFrom, after.obsFrom) : [];
+      // A restart can sit inside the stretch: phonemes that re-read an earlier word right are that word's, not the gap's.
+      const claimed = (i: number) => visits.some((v) => v.word < gap!.word && counts(v) && !wrong(v) && v.obsFrom <= i && i < v.obsTo);
+      const said = after ? obs.slice(gap.obsFrom, after.obsFrom).filter((_, k) => !claimed(gap!.obsFrom + k)) : [];
       const expected = words[gap.last].end - words[gap.word].start;
       if (said.length >= Math.max(MIN_ADDED, expected / 2) && said.some((p) => CONSONANTS.has(p.p))) {
         if (wrong(scoreGap(gap.word, gap.last, said), gap.last)) {

@@ -287,4 +287,12 @@ describe("a skip after a restart", () => {
     expect(skips([{ ayah: 59 }, { ayah: 60, words: [1, 2, 3, 4] }, { ayah: 59 }, { ayah: 61 }, { ayah: 62 }], 7, 59, 62))
       .toEqual(["confirmed skipped_passage 7:60:5"]);
   });
+
+  it("does not call the first unread word wrong when the reciter went back to an earlier ayah", () => {
+    // 7:6 read, back to 7:5, then on to 7:8: 7:7 was never said, and the re-read 7:5 is not a wrong 7:7.
+    expect(recite([{ ayah: 5 }, { ayah: 6 }, { ayah: 5 }, { ayah: 8 }], 7, 5, 8)).toEqual(["confirmed skipped_passage 7:7:1"]);
+    // 3:32:1-2 read, back to 3:31, then on to 3:33: the skip starts at 3:32:3, not a wrong word there.
+    expect(recite([{ ayah: 31 }, { ayah: 32, words: [1, 2] }, { ayah: 31 }, { ayah: 33 }, { ayah: 34 }], 3, 31, 34))
+      .toEqual(["confirmed skipped_passage 3:32:3"]);
+  });
 });
